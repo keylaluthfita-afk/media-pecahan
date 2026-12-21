@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pecahanku</title>
+<meta name="claude:search" content="Media belajar pecahan interaktif berbahasa Indonesia untuk anak SD. Anak menggeser pembilang dan penyebut lalu melihat pecahan sebagai pizza, coklat, gelas jus, buah, pelangi, atau batang warna-warni. Ada tab pecahan senilai, membandingkan, menjumlah dan mengurangkan, pecahan campuran, dan rangkuman. Maskot kecil memberi komentar. Tampilan cerah dengan tema terang atau gelap. Mirip alat peraga pecahan atau fraction manipulatives.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: rainbow-striped header, picture-style chips, mascot tip, then a picture card beside a controls card. Each tab has its own color. */
+  --ink:#1f2540; --muted:#59628a; --paper:#f1f4ff; --dot:#d8dfff; --card:#ffffff; --line:#dde3f7;
+  --pri:#5b4bdb; --on-pri:#ffffff;
+  --a:#ff7a1a; --a-soft:#ffe6d0; --b:#1e90ff; --b-soft:#d9ecff; --r:#22b573; --r-soft:#d3f5e5;
+  --pink:#ff4f8b; --pink-soft:#ffdce9; --purple:#8b5cf6; --purple-soft:#e9e0ff;
+  --yellow:#ffc531; --yellow-soft:#fff0bd; --teal:#12b5cb; --teal-soft:#cdf2f7;
+  --empty:#e8ecfa; --stage:#f6f8ff;
+  --display:'Fredoka','Trebuchet MS',system-ui,sans-serif;
+  --body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ink:#eef1ff; --muted:#a3acd0; --paper:#101530; --dot:#1b2248; --card:#1a2142; --line:#2d3760;
+    --pri:#a99cff; --on-pri:#101530;
+    --a:#ff9448; --a-soft:#44291a; --b:#4aa8ff; --b-soft:#1b3350; --r:#37d693; --r-soft:#17402f;
+    --pink:#ff7aa6; --pink-soft:#46202f; --purple:#a98bff; --purple-soft:#32275a;
+    --yellow:#ffd34f; --yellow-soft:#463b14; --teal:#35cde0; --teal-soft:#153a42;
+    --empty:#2a3358; --stage:#141a38; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#eef1ff; --muted:#a3acd0; --paper:#101530; --dot:#1b2248; --card:#1a2142; --line:#2d3760;
+  --pri:#a99cff; --on-pri:#101530;
+  --a:#ff9448; --a-soft:#44291a; --b:#4aa8ff; --b-soft:#1b3350; --r:#37d693; --r-soft:#17402f;
+  --pink:#ff7aa6; --pink-soft:#46202f; --purple:#a98bff; --purple-soft:#32275a;
+  --yellow:#ffd34f; --yellow-soft:#463b14; --teal:#35cde0; --teal-soft:#153a42;
+  --empty:#2a3358; --stage:#141a38; color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);background-image:radial-gradient(var(--dot) 2px,transparent 2px);background-size:26px 26px;color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;min-height:100vh}
+button{font-family:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pri);outline-offset:3px}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:var(--card);box-shadow:0 3px 12px rgba(40,50,110,.12)}
+.top::after{content:"";display:block;height:6px;background:linear-gradient(90deg,#ff5c5c,#ffb020,#ffe14d,#38c172,#2fa8ff,#8a63ff,#ff4f8b)}
+.top-in{max-width:1100px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:46px;height:46px;flex:none}
+.brand h1{margin:0;font-family:var(--display);font-weight:600;font-size:26px;line-height:1;letter-spacing:.2px}
+.brand h1 span:nth-child(1){color:var(--a)}.brand h1 span:nth-child(2){color:var(--purple)}.brand h1 span:nth-child(3){color:var(--b)}.brand h1 span:nth-child(4){color:var(--r)}.brand h1 span:nth-child(5){color:var(--pink)}
+.brand p{margin:2px 0 0;font-size:12px;font-weight:700;color:var(--muted)}
+.tabs{display:flex;gap:6px;overflow-x:auto;max-width:100%;scrollbar-width:none;padding:4px 2px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:3px solid var(--line);background:var(--card);padding:7px 14px;border-radius:99px;font-weight:800;font-size:14px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{border-color:var(--tc)}
+.tab.on{background:var(--tc);border-color:var(--tc);color:var(--tt);box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.tab[data-tab=konsep]{--tc:var(--a);--tt:#1f2540}
+.tab[data-tab=senilai]{--tc:var(--purple);--tt:#fff}
+.tab[data-tab=bandingkan]{--tc:var(--teal);--tt:#10303a}
+.tab[data-tab=hitung]{--tc:var(--pink);--tt:#fff}
+.tab[data-tab=campuran]{--tc:var(--yellow);--tt:#1f2540}
+.tab[data-tab=rangkuman]{--tc:var(--r);--tt:#10301f}
+@media (max-width:720px){.tabs{width:100%}}
+
+/* model chips */
+main{max-width:1100px;margin:0 auto;padding:16px 16px 44px}
+.modelbar{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 10px;margin-bottom:6px}
+.modelbar::-webkit-scrollbar{display:none}
+.modelbar>b{flex:none;font-family:var(--display);font-weight:500;font-size:15px}
+.mb{flex:none;display:flex;align-items:center;gap:6px;border:3px solid var(--line);background:var(--card);border-radius:16px;padding:5px 12px 5px 8px;font-weight:800;font-size:14px;cursor:pointer}
+.mb svg{width:28px;height:28px}
+.mb:hover{border-color:var(--yellow)}
+.mb.on{background:var(--yellow);border-color:#e0a000;color:#1f2540;box-shadow:0 3px 0 #e0a000}
+
+/* panels and cards */
+#tab-konsep{--tc:var(--a);--tcs:var(--a-soft)}
+#tab-senilai{--tc:var(--purple);--tcs:var(--purple-soft)}
+#tab-bandingkan{--tc:var(--teal);--tcs:var(--teal-soft)}
+#tab-hitung{--tc:var(--pink);--tcs:var(--pink-soft)}
+#tab-campuran{--tc:var(--yellow);--tcs:var(--yellow-soft)}
+#tab-rangkuman{--tc:var(--r);--tcs:var(--r-soft)}
+.grid{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+@media (min-width:900px){.grid{grid-template-columns:1.15fr 1fr}}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--card);border:3px solid var(--line);border-top:8px solid var(--tc);border-radius:22px;padding:16px;min-width:0}
+.head{margin-bottom:12px}
+.badge{display:inline-block;font-size:13px;font-weight:800;color:var(--ink);background:var(--tcs);border:2px solid var(--tc);padding:1px 12px;border-radius:99px;margin-bottom:6px}
+h2{margin:0;font-family:var(--display);font-weight:600;font-size:25px;line-height:1.2;text-wrap:balance}
+h3{margin:0 0 12px;font-family:var(--display);font-weight:500;font-size:19px}
+.hint{margin:10px 0 0;font-size:14px;color:var(--muted);font-weight:700}
+
+/* mascot tip */
+.tip{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.mascot{flex:none;width:60px;height:60px}
+.mascot svg{width:100%;height:100%}
+.bubble{position:relative;flex:1;background:var(--card);border:3px solid var(--tc);border-radius:20px;padding:10px 16px;font-weight:800;font-size:16px;line-height:1.4}
+.bubble::before{content:"";position:absolute;left:-11px;top:50%;width:18px;height:18px;margin-top:-9px;background:var(--card);border-left:3px solid var(--tc);border-bottom:3px solid var(--tc);transform:rotate(45deg)}
+.bubble .frac{font-size:16px}
+
+/* stage */
+.stage{position:relative;background:var(--stage);border:2px dashed var(--line);border-radius:18px;padding:14px;display:flex;justify-content:center;align-items:center;min-height:90px}
+.stage>svg{display:block;width:100%;max-width:340px;height:auto}
+.figs{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px}
+.figs svg{display:block;height:auto}
+.part{cursor:default}
+#k-stage .part{cursor:pointer}
+#k-stage .part:hover{opacity:.8}
+.line{margin-top:10px;background:var(--stage);border-radius:14px;padding:6px 10px}
+.line svg{display:block;width:100%;height:auto}
+.barlab{display:flex;align-items:center;gap:10px;margin:14px 0 6px;font-weight:800}
+.barlab:first-of-type{margin-top:0}
+
+.f-a{fill:var(--a)}.f-b{fill:var(--b)}.f-r{fill:var(--r)}.f-e{fill:var(--empty)}
+.s-a{stroke:var(--a)}.s-b{stroke:var(--b)}.s-r{stroke:var(--r)}
+.cell{stroke:var(--ink);stroke-opacity:.3}
+.slice{stroke:#fff;stroke-width:2.5;stroke-opacity:.9}
+.outline{fill:none;stroke:var(--ink);stroke-opacity:.8}
+.tick{stroke:var(--ink);stroke-opacity:.6}
+.guide{stroke:var(--ink);stroke-dasharray:4 3;stroke-opacity:.7}
+.t{fill:var(--ink);font-family:var(--body);font-weight:800;font-size:12px}
+.tm{fill:var(--muted)}
+
+/* fractions */
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 .18em;font-family:var(--display);font-weight:500}
+.frac>span:first-child{padding:0 .3em .06em;border-bottom:.1em solid currentColor}
+.frac>span:last-child{padding:.06em .3em 0}
+.frac.big{font-size:44px}
+.mixed{display:inline-flex;align-items:center;font-family:var(--display);font-weight:500}
+.mixed>.frac{margin-left:.2em}
+.ca{color:var(--a)}.cb{color:var(--b)}.cr{color:var(--r)}
+
+/* sliders */
+.srow{margin-bottom:16px}
+.srow:last-child{margin-bottom:0}
+.slabel{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px;margin-bottom:6px}
+.sval{min-width:40px;text-align:center;background:var(--tcs);color:var(--ink);border-radius:10px;padding:1px 10px;font-family:var(--display);font-size:18px}
+.sval.ac-a{background:var(--a-soft)}.sval.ac-b{background:var(--b-soft)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:16px;border-radius:99px;background:var(--empty);margin:0;cursor:pointer;--sc:var(--tc)}
+input[type=range].ac-a{--sc:var(--a)}input[type=range].ac-b{--sc:var(--b)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;background:var(--sc);border:5px solid var(--card);box-shadow:0 0 0 2px var(--sc),0 3px 6px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--sc);border:5px solid var(--card);box-shadow:0 0 0 2px var(--sc),0 3px 6px rgba(0,0,0,.3)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:420px){.pair{grid-template-columns:1fr}}
+.pairtitle{display:inline-block;font-family:var(--display);font-size:16px;margin-bottom:10px;padding:1px 12px;border-radius:99px}
+.pairtitle.ca{background:var(--a-soft)}.pairtitle.cb{background:var(--b-soft)}
+
+/* info */
+.bigrow{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.read{margin:0;font-weight:800;font-size:18px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.stats div{background:var(--tcs);border-radius:16px;padding:10px 14px}
+.stats span{display:block;font-size:13px;color:var(--muted);font-weight:800}
+.stats b{font-family:var(--display);font-weight:500;font-size:24px}
+.explain{margin:14px 0 0;padding:12px 14px;border-radius:16px;background:var(--tcs);font-size:15px;font-weight:700}
+
+.eq{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;margin-top:14px;padding:12px;background:var(--tcs);border-radius:18px;font-family:var(--display);font-size:28px}
+.eq .op{padding:0 4px}
+.sym{display:inline-grid;place-items:center;width:58px;height:58px;border-radius:18px;background:var(--tc);color:var(--tt,#1f2540);font-size:36px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+#tab-bandingkan .sym{color:#10303a}
+.note{margin:12px 0 0;padding:10px 14px;border-radius:14px;font-size:15px;font-weight:700;background:var(--pink-soft)}
+
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border:3px solid var(--line);background:var(--card);border-radius:16px;padding:6px 12px;cursor:pointer;min-width:66px;text-align:center}
+.chip.on{border-color:var(--tc);background:var(--tcs);box-shadow:0 3px 0 var(--tc)}
+.chip .frac{font-size:19px}
+.chip small{display:block;color:var(--muted);font-size:12px;font-weight:800}
+
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:10px}
+.steps li{counter-increment:s;position:relative;padding:10px 12px 10px 48px;background:var(--tcs);border-radius:16px;font-size:15px;font-weight:700;line-height:1.9}
+.steps li::before{content:counter(s);position:absolute;left:10px;top:10px;width:28px;height:28px;border-radius:50%;background:var(--tc);color:var(--tt,#1f2540);font-weight:800;font-size:15px;display:grid;place-items:center}
+#tab-bandingkan .steps li::before{color:#10303a}
+.steps .frac{font-size:17px}
+
+.btn{border:0;background:var(--pri);color:var(--on-pri);font-weight:800;font-size:15px;padding:10px 18px;border-radius:14px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.btn.ghost{background:var(--tcs);color:var(--ink);box-shadow:0 4px 0 var(--tc)}
+.opbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.seg{display:inline-flex;background:var(--empty);border-radius:16px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;border-radius:12px;font-family:var(--display);font-size:28px;padding:0 22px;line-height:1.4;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--tc);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+
+/* rangkuman */
+.sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.sumgrid .card:nth-child(1){--tc:var(--a);--tcs:var(--a-soft)}
+.sumgrid .card:nth-child(2){--tc:var(--purple);--tcs:var(--purple-soft)}
+.sumgrid .card:nth-child(3){--tc:var(--teal);--tcs:var(--teal-soft)}
+.sumgrid .card:nth-child(4){--tc:var(--pink);--tcs:var(--pink-soft)}
+.sumgrid .card:nth-child(5){--tc:var(--yellow);--tcs:var(--yellow-soft)}
+.sumgrid .card:nth-child(6){--tc:var(--r);--tcs:var(--r-soft)}
+.sum{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;line-height:1.9;font-weight:700}
+.mini{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;background:var(--tcs);border-radius:16px;padding:10px;margin-bottom:12px}
+.mini>svg{width:100%;max-width:230px;height:auto}
+.mini .frac{font-size:20px}
+
+/* motion */
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.pop{animation:pop .3s ease}
+.conf{position:absolute;width:11px;height:11px;border-radius:3px;pointer-events:none;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(360deg);opacity:0}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <span class="mascot-slot" aria-hidden="true"></span>
+      <div>
+        <h1><span>Pe</span><span>ca</span><span>han</span><span>k</span><span>u</span></h1>
+        <p>Belajar pecahan jadi seru</p>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Menu utama">
+      <button type="button" class="tab on" data-tab="konsep">Kenali</button>
+      <button type="button" class="tab" data-tab="senilai">Senilai</button>
+      <button type="button" class="tab" data-tab="bandingkan">Bandingkan</button>
+      <button type="button" class="tab" data-tab="hitung">Hitung</button>
+      <button type="button" class="tab" data-tab="campuran">Campuran</button>
+      <button type="button" class="tab" data-tab="rangkuman">Rangkuman</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<div class="modelbar" id="modelbar" role="group" aria-label="Pilih gambar">
+  <b>Pilih gambar:</b>
+  <button type="button" class="mb on" data-m="pizza"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="#e3a14f" stroke="#a9691f" stroke-width="1.5"/><path d="M14 14 L14 3 A11 11 0 0 1 24 8.5 Z" fill="#ffc531"/><path d="M14 14 L24 8.5 A11 11 0 0 1 24 19.5 Z" fill="#ffc531"/><path d="M14 14 L24 19.5 A11 11 0 0 1 14 25 Z" fill="#ffe08a"/><circle cx="19" cy="9" r="1.8" fill="#e8453c"/><circle cx="21" cy="16" r="1.8" fill="#e8453c"/></svg><span>Pizza</span></button>
+  <button type="button" class="mb" data-m="coklat"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="4" width="22" height="20" rx="3" fill="#cfd3e6" stroke="#8f95b5" stroke-width="1.5"/><g fill="#8a4b25"><rect x="5.5" y="6.5" width="7" height="6" rx="1.5"/><rect x="15" y="6.5" width="7" height="6" rx="1.5"/><rect x="5.5" y="15" width="7" height="6" rx="1.5"/><rect x="15" y="15" width="7" height="6" rx="1.5"/></g></svg><span>Coklat</span></button>
+  <button type="button" class="mb" data-m="gelas"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 4 H21 L19 25 H9 Z" fill="#ffffff" stroke="#59628a" stroke-width="1.8"/><path d="M8 13 H20 L19 25 H9 Z" fill="#ff9d2e"/><line x1="17" y1="2" x2="15" y2="14" stroke="#ff4f8b" stroke-width="2" stroke-linecap="round"/></svg><span>Gelas jus</span></button>
+  <button type="button" class="mb" data-m="buah"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 9 C19 4 26 8 24 15 C22 22 17 26 14 24 C11 26 6 22 4 15 C2 8 9 4 14 9 Z" fill="#e8453c"/><path d="M14 9 Q14 5 17 3" stroke="#7a4a2b" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="19" cy="5" rx="4" ry="2" fill="#35b36b" transform="rotate(-30 19 5)"/></svg><span>Buah</span></button>
+  <button type="button" class="mb" data-m="pelangi"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 22 A11 11 0 0 1 25 22" stroke="#ff5c5c" stroke-width="3" fill="none"/><path d="M7 22 A7 7 0 0 1 21 22" stroke="#ffc531" stroke-width="3" fill="none"/><path d="M11 22 A3 3 0 0 1 17 22" stroke="#2fa8ff" stroke-width="3" fill="none"/></svg><span>Pelangi</span></button>
+  <button type="button" class="mb" data-m="bar"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="9" width="24" height="10" rx="2" fill="#e8ecfa" stroke="#59628a" stroke-width="1.8"/><rect x="2" y="9" width="12" height="10" rx="2" fill="#1e90ff" stroke="#59628a" stroke-width="1.8"/><line x1="8" y1="9" x2="8" y2="19" stroke="#59628a"/><line x1="14" y1="9" x2="14" y2="19" stroke="#59628a"/><line x1="20" y1="9" x2="20" y2="19" stroke="#59628a"/></svg><span>Batang</span></button>
+</div>
+
+<!-- 1. KENALI -->
+<section id="tab-konsep" class="panel">
+  <div class="tip"><div class="mascot"></div><div class="bubble" id="k-say"></div></div>
+  <div class="grid">
+    <div class="card">
+      <div class="head">
+        <span class="badge">Mengenal pecahan</span>
+        <h2>Potongan yang sama besar</h2>
+      </div>
+      <div class="stage" id="k-stage"></div>
+      <div class="line" id="k-line"></div>
+      <p class="hint">Ketuk gambar untuk mengambil bagian. Garis bilangan ikut bergerak.</p>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <h3>Atur pecahan</h3>
+        <div id="k-ctrl"></div>
+      </div>
+      <div class="card">
+        <div class="bigrow">
+          <div id="k-big"></div>
+          <div>
+            <p class="read" id="k-read"></p>
+            <p class="muted" id="k-kind" style="margin:2px 0 0;font-weight:700"></p>
+          </div>
+        </div>
+        <div class="stats">
+          <div><span>Bentuk desimal</span><b id="k-dec"></b></div>
+          <div><span>Bentuk persen</span><b id="k-pct"></b></div>
+        </div>
+        <p class="explain" id="k-explain"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. SENILAI -->
+<section id="tab-senilai" class="panel hidden">
+  <div class="tip"><div class="mascot"></div><div class="bubble" id="s-say"></div></div>
+  <div class="grid">
+    <div class="card">
+      <div class="head">
+        <span class="badge">Pecahan senilai</span>
+        <h2>Beda potongan, sama banyak</h2>
+      </div>
+      <div class="barlab"><span id="s-lab1"></span><span class="muted">pecahan awal</span></div>
+      <div class="stage" id="s-bar1"></div>
+      <div class="barlab"><span id="s-lab2"></span><span class="muted" id="s-lab2t"></span></div>
+      <div class="stage" id="s-bar2"></div>
+      <div class="eq" id="s-eq"></div>
+      <p class="hint" id="s-hint"></p>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <h3>Atur pecahan awal</h3>
+        <div id="s-ctrl"></div>
+      </div>
+      <div class="card">
+        <h3>Deret pecahan senilai</h3>
+        <div class="chips" id="s-chips"></div>
+        <p class="hint">Ketuk salah satu untuk melihatnya di gambar.</p>
+      </div>
+      <div class="card">
+        <h3>Menyederhanakan</h3>
+        <div id="s-simp" style="line-height:2;font-weight:700"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. BANDINGKAN -->
+<section id="tab-bandingkan" class="panel hidden">
+  <div class="tip"><div class="mascot"></div><div class="bubble" id="c-say"></div></div>
+  <div class="grid">
+    <div class="card">
+      <div class="head">
+        <span class="badge">Membandingkan</span>
+        <h2>Mana yang lebih besar?</h2>
+      </div>
+      <div class="barlab"><span id="c-lab1" class="ca"></span></div>
+      <div class="stage" id="c-bar1"></div>
+      <div class="barlab"><span id="c-lab2" class="cb"></span></div>
+      <div class="stage" id="c-bar2"></div>
+      <div class="eq" id="c-result"></div>
+      <p class="hint" id="c-sentence" style="text-align:center"></p>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <div class="pair">
+          <div>
+            <span class="pairtitle ca">Pecahan pertama</span>
+            <div id="c-ctrl1"></div>
+          </div>
+          <div>
+            <span class="pairtitle cb">Pecahan kedua</span>
+            <div id="c-ctrl2"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Langkah membandingkan</h3>
+        <ol class="steps" id="c-steps"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. HITUNG -->
+<section id="tab-hitung" class="panel hidden">
+  <div class="tip"><div class="mascot"></div><div class="bubble" id="o-say"></div></div>
+  <div class="grid">
+    <div class="card">
+      <div class="head">
+        <span class="badge">Operasi hitung</span>
+        <h2>Gabung dan ambil potongan</h2>
+        <div class="opbar">
+          <div class="seg" id="o-op" role="group" aria-label="Pilih operasi">
+            <button type="button" data-op="+" class="on" aria-label="Tambah">+</button>
+            <button type="button" data-op="-" aria-label="Kurang">&minus;</button>
+          </div>
+          <button type="button" class="btn ghost" id="o-swap">Tukar urutan</button>
+        </div>
+      </div>
+      <div class="barlab"><span id="o-lab1" class="ca"></span></div>
+      <div class="stage" id="o-bar1"></div>
+      <div class="barlab"><span id="o-lab2" class="cb"></span></div>
+      <div class="stage" id="o-bar2"></div>
+      <div class="barlab"><span class="cr">Hasil</span><span class="muted">bentuk paling sederhana</span></div>
+      <div class="stage" id="o-bar3"></div>
+      <div class="eq" id="o-eq"></div>
+      <p class="note hidden" id="o-note"></p>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <div class="pair">
+          <div>
+            <span class="pairtitle ca">Pecahan pertama</span>
+            <div id="o-ctrl1"></div>
+          </div>
+          <div>
+            <span class="pairtitle cb">Pecahan kedua</span>
+            <div id="o-ctrl2"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Langkah penyelesaian</h3>
+        <ol class="steps" id="o-steps"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. CAMPURAN -->
+<section id="tab-campuran" class="panel hidden">
+  <div class="tip"><div class="mascot"></div><div class="bubble" id="m-say"></div></div>
+  <div class="grid">
+    <div class="card">
+      <div class="head">
+        <span class="badge">Pecahan campuran</span>
+        <h2>Utuh ditambah sisa</h2>
+      </div>
+      <div class="stage" id="m-bar"></div>
+      <div class="eq" id="m-eq"></div>
+      <p class="hint">Gambar yang penuh adalah satu utuh. Gambar terakhir menunjukkan sisanya.</p>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <h3>Atur pecahan campuran</h3>
+        <div id="m-ctrl"></div>
+      </div>
+      <div class="card">
+        <h3>Campuran ke pecahan biasa</h3>
+        <ol class="steps" id="m-steps1"></ol>
+      </div>
+      <div class="card">
+        <h3>Pecahan biasa ke campuran</h3>
+        <ol class="steps" id="m-steps2"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. RANGKUMAN -->
+<section id="tab-rangkuman" class="panel hidden">
+  <div class="tip"><div class="mascot"></div><div class="bubble">Ini ringkasan semuanya. Mau coba lagi? Kembali ke tab lain dan main-main dengan gambarnya!</div></div>
+  <div class="sumgrid">
+    <div class="card"><h3>Mengenal pecahan</h3>
+      <div class="mini" id="mini1"></div>
+      <ul class="sum"><li>Pembilang (atas): banyak bagian yang diambil.</li><li>Penyebut (bawah): banyak bagian yang sama besar.</li><li>Pecahan murni: pembilang lebih kecil dari penyebut.</li></ul></div>
+    <div class="card"><h3>Pecahan senilai</h3>
+      <div class="mini" id="mini2"></div>
+      <ul class="sum"><li>Kalikan atau bagi pembilang dan penyebut dengan bilangan yang sama, nilainya tidak berubah.</li><li>Bentuk paling sederhana: bagi dengan FPB.</li></ul></div>
+    <div class="card"><h3>Membandingkan</h3>
+      <div class="mini" id="mini3"></div>
+      <ul class="sum"><li>Penyebut sama: yang pembilangnya lebih besar, nilainya lebih besar.</li><li>Penyebut beda: samakan dulu dengan KPK, lalu bandingkan pembilang.</li></ul></div>
+    <div class="card"><h3>Menjumlah dan mengurangkan</h3>
+      <ul class="sum"><li>Samakan penyebut dengan KPK.</li><li>Jumlahkan atau kurangkan pembilangnya, penyebut tetap.</li><li>Sederhanakan hasilnya dengan FPB.</li><li>Kalau pembilang lebih besar dari penyebut, ubah ke pecahan campuran.</li></ul></div>
+    <div class="card"><h3>Pecahan campuran</h3>
+      <div class="mini" id="mini5"></div>
+      <ul class="sum"><li>Campuran ke biasa: (utuh × penyebut + pembilang) per penyebut.</li><li>Biasa ke campuran: bagi pembilang dengan penyebut. Hasil bagi jadi utuh, sisa jadi pembilang.</li></ul></div>
+    <div class="card"><h3>Desimal dan persen</h3>
+      <div class="mini" id="mini6"></div>
+      <ul class="sum"><li>Pecahan ke desimal: bagi pembilang dengan penyebut.</li><li>Pecahan ke persen: kalikan dengan 100%.</li><li>Contoh: seperempat = 0,25 = 25%.</li></ul></div>
+  </div>
+</section>
+
+</main>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const gcd = (a,b) => b ? gcd(b, a % b) : Math.abs(a);
+const lcm = (a,b) => a / gcd(a,b) * b;
+const F = (n,d,cls) => '<span class="frac' + (cls ? ' ' + cls : '') + '"><span>' + n + '</span><span>' + d + '</span></span>';
+const fh = (n,d,cls) => d === 1 ? String(n) : F(n,d,cls);
+const mixedH = (n,d,cls) => {
+  const w = Math.floor(n / d), r = n % d;
+  if (r === 0) return String(w);
+  if (w === 0) return F(r,d,cls);
+  return '<span class="mixed">' + w + F(r,d,cls) + '</span>';
+};
+const idNum = v => v.toLocaleString('id-ID', {maximumFractionDigits: 3});
+const WORDS = ['nol','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas','dua belas'];
+const dec = (n,d) => ((n*1000) % d === 0 ? '' : '≈ ') + idNum(Math.round(n/d*1000)/1000);
+const pct = (n,d) => ((n*1000) % d === 0 ? '' : '≈ ') + idNum(Math.round(n/d*1000)/10) + '%';
+const reduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function sliderRow(id,label,min,max,val,cls){
+  cls = cls || '';
+  return '<div class="srow"><div class="slabel"><label for="'+id+'">'+label+'</label><span class="sval '+cls+'" id="'+id+'-v">'+val+'</span></div>' +
+    '<input type="range" id="'+id+'" class="'+cls+'" min="'+min+'" max="'+max+'" step="1" value="'+val+'"></div>';
+}
+function setSlider(id,val,max){
+  const e = $(id);
+  if (max != null) e.max = max;
+  e.value = val;
+  $(id+'-v').textContent = val;
+}
+function on(id,fn){ $(id).addEventListener('input', e => fn(+e.target.value)); }
+function pop(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+function say(id, html){ const b = $(id); b.innerHTML = html; pop(b); }
+const CONF = ['#ff5c5c','#ffb020','#ffe14d','#38c172','#2fa8ff','#8a63ff','#ff4f8b'];
+function burst(host){
+  if (reduced()) return;
+  for (let i = 0; i < 18; i++){
+    const p = document.createElement('i'), a = Math.random()*6.283, dist = 60 + Math.random()*100;
+    p.className = 'conf';
+    p.style.setProperty('--dx', Math.cos(a)*dist + 'px');
+    p.style.setProperty('--dy', Math.sin(a)*dist + 'px');
+    p.style.background = CONF[i % CONF.length];
+    p.style.left = '50%'; p.style.top = '50%';
+    host.appendChild(p);
+    setTimeout(() => p.remove(), 950);
+  }
+}
+
+/* ---------- mascot ---------- */
+const MASCOT = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M26 12 Q32 2 38 12" fill="none" stroke="#e09a00" stroke-width="3.5" stroke-linecap="round"/><circle cx="32" cy="35" r="24" fill="#ffc531" stroke="#e09a00" stroke-width="3"/><path d="M32 11 L32 35" stroke="#e09a00" stroke-width="2" opacity=".35"/><circle cx="23" cy="31" r="4" fill="#1f2540"/><circle cx="41" cy="31" r="4" fill="#1f2540"/><circle cx="24.4" cy="29.6" r="1.4" fill="#fff"/><circle cx="42.4" cy="29.6" r="1.4" fill="#fff"/><ellipse cx="16" cy="40" rx="4.5" ry="3" fill="#ff7ea8" opacity=".75"/><ellipse cx="48" cy="40" rx="4.5" ry="3" fill="#ff7ea8" opacity=".75"/><path d="M24 40 Q32 49 40 40" fill="#fff" stroke="#1f2540" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+document.querySelectorAll('.mascot').forEach(e => e.innerHTML = MASCOT);
+document.querySelectorAll('.mascot-slot').forEach(e => e.outerHTML = MASCOT);
+
+/* ---------- gambar (6 model) ---------- */
+let MODEL = 'pizza';
+
+function barSVG(n,d,c,guide,rainbow){
+  const W = 320, pad = 10, bw = W - 2*pad, h = 34, gap = 8;
+  const wholes = Math.max(1, Math.ceil(n / d));
+  const H = wholes*h + (wholes-1)*gap + 12;
+  const sw = d >= 24 ? 0.5 : 1;
+  let s = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+n+' per '+d+'">';
+  for (let w = 0; w < wholes; w++){
+    const y = 6 + w*(h+gap);
+    for (let i = 0; i < d; i++){
+      const idx = w*d + i, filled = idx < n;
+      const style = rainbow && filled ? ' style="fill:hsl(' + Math.round(i/d*300) + ' 88% 58%)"' : '';
+      s += '<rect class="part cell '+(filled ? (rainbow ? '' : 'f-'+c) : 'f-e')+'"'+style+' data-i="'+idx+'" x="'+(pad+bw*i/d).toFixed(2)+'" y="'+y+'" width="'+(bw/d).toFixed(2)+'" height="'+h+'" stroke-width="'+sw+'"/>';
+    }
+    s += '<rect class="outline" x="'+pad+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="5" stroke-width="2"/>';
+  }
+  if (guide != null){
+    const gx = (pad + bw*guide).toFixed(2);
+    s += '<line class="guide" x1="'+gx+'" y1="0" x2="'+gx+'" y2="'+H+'" stroke-width="1.6"/>';
+  }
+  return s + '</svg>';
+}
+
+function pizzaFig(f,d,c,off,wd){
+  const R = 100;
+  let s = '<svg viewBox="0 0 240 240" style="width:'+wd+'px;max-width:100%" role="img" aria-label="Pizza '+f+' dari '+d+' potong">';
+  s += '<circle cx="120" cy="120" r="114" fill="#e3a14f" stroke="#a9691f" stroke-width="3"/>';
+  for (let i = 0; i < d; i++){
+    const a0 = (-90 + i*360/d) * Math.PI/180, a1 = (-90 + (i+1)*360/d) * Math.PI/180;
+    const x0 = 120 + R*Math.cos(a0), y0 = 120 + R*Math.sin(a0), x1 = 120 + R*Math.cos(a1), y1 = 120 + R*Math.sin(a1);
+    s += '<path class="part slice '+(i < f ? 'f-'+c : 'f-e')+'" data-i="'+(off+i)+'" d="M120 120 L'+x0.toFixed(1)+' '+y0.toFixed(1)+' A'+R+' '+R+' 0 '+(360/d > 180 ? 1 : 0)+' 1 '+x1.toFixed(1)+' '+y1.toFixed(1)+' Z"/>';
+    if (i < f && d <= 16){
+      const am = (a0 + a1) / 2;
+      [[58,9],[82,7]].forEach(t => {
+        if (d > 10 && t[0] === 82) return;
+        s += '<circle cx="'+(120 + t[0]*Math.cos(am)).toFixed(1)+'" cy="'+(120 + t[0]*Math.sin(am)).toFixed(1)+'" r="'+t[1]+'" fill="#fff" fill-opacity=".6" pointer-events="none"/>';
+      });
+    }
+  }
+  return s + '</svg>';
+}
+
+function dims(d){
+  let rows = 1;
+  for (let r = Math.floor(Math.sqrt(d)); r >= 1; r--){ if (d % r === 0){ rows = r; break; } }
+  return {rows: rows, cols: d / rows};
+}
+function coklatFig(f,d,c,off,wd){
+  const D = dims(d), cell = 40, pad = 8, W = D.cols*cell + pad*2, H = D.rows*cell + pad*2;
+  let s = '<svg viewBox="0 0 '+W+' '+H+'" style="width:'+Math.min(wd, Math.round(W*1.6))+'px;max-width:100%" role="img" aria-label="Coklat '+f+' dari '+d+' kotak">';
+  s += '<rect x="1" y="1" width="'+(W-2)+'" height="'+(H-2)+'" rx="12" fill="#cfd3e6" stroke="#8f95b5" stroke-width="2"/>';
+  for (let i = 0; i < d; i++){
+    const x = pad + (i % D.cols)*cell + 2, y = pad + Math.floor(i / D.cols)*cell + 2, w = cell - 4;
+    s += '<rect class="part cell '+(i < f ? 'f-'+c : 'f-e')+'" data-i="'+(off+i)+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+w+'" rx="7" stroke-width="1.5"/>';
+    if (i < f) s += '<rect x="'+(x+6)+'" y="'+(y+6)+'" width="'+(w-14)+'" height="'+(w-14)+'" rx="4" fill="#fff" fill-opacity=".25" pointer-events="none"/>';
+  }
+  return s + '</svg>';
+}
+
+function gelasFig(f,d,c,off,wd){
+  const top = 20, bot = 230, L = y => 25 + (y-top)/(bot-top)*20, Rr = y => 145 - (y-top)/(bot-top)*20, lh = (bot-top)/d;
+  let s = '<svg viewBox="0 0 170 250" style="width:'+wd+'px;max-width:100%" role="img" aria-label="Gelas '+f+' dari '+d+' bagian">';
+  s += '<line x1="112" y1="4" x2="94" y2="150" stroke="#ff4f8b" stroke-width="8" stroke-linecap="round"/>';
+  for (let i = 0; i < d; i++){
+    const yb = bot - i*lh, yt = bot - (i+1)*lh;
+    s += '<polygon class="part cell '+(i < f ? 'f-'+c : 'f-e')+'" data-i="'+(off+i)+'" points="'+L(yt).toFixed(1)+','+yt.toFixed(1)+' '+Rr(yt).toFixed(1)+','+yt.toFixed(1)+' '+Rr(yb).toFixed(1)+','+yb.toFixed(1)+' '+L(yb).toFixed(1)+','+yb.toFixed(1)+'" stroke-width="'+(d > 20 ? .4 : 1.2)+'"/>';
+  }
+  s += '<polygon class="outline" points="25,20 145,20 125,230 45,230" stroke-width="4" stroke-linejoin="round"/>';
+  s += '<line class="outline" x1="20" y1="20" x2="150" y2="20" stroke-width="5" stroke-linecap="round"/>';
+  s += '<rect x="30" y="34" width="6" height="44" rx="3" fill="#fff" fill-opacity=".45" pointer-events="none"/>';
+  return s + '</svg>';
+}
+
+function fruitCols(d){ return d <= 5 ? d : d === 6 ? 3 : d <= 8 ? 4 : d <= 10 ? 5 : d <= 12 ? 6 : 8; }
+function buahFig(f,d,c,off,wd){
+  const cols = fruitCols(d), rows = Math.ceil(d/cols), cell = 56, W = cols*cell, H = rows*cell;
+  let s = '<svg viewBox="0 0 '+W+' '+H+'" style="width:'+wd+'px;max-width:100%" role="img" aria-label="'+f+' dari '+d+' buah">';
+  const body = 'M0 -12 C12 -22 28 -8 22 8 C18 20 8 26 0 22 C-8 26 -18 20 -22 8 C-28 -8 -12 -22 0 -12 Z';
+  for (let i = 0; i < d; i++){
+    const x = (i % cols)*cell + cell/2, y = Math.floor(i / cols)*cell + cell/2 + 2, fl = i < f;
+    s += '<g class="part" data-i="'+(off+i)+'" transform="translate('+x+' '+y+') scale(.95)">';
+    s += '<path class="cell '+(fl ? 'f-'+c : 'f-e')+'" d="'+body+'" stroke-width="2"'+(fl ? '' : ' stroke-dasharray="4 3"')+'/>';
+    if (fl){
+      s += '<path d="M0 -12 Q0 -20 5 -25" stroke="#7a4a2b" stroke-width="3" fill="none" stroke-linecap="round"/>';
+      s += '<ellipse cx="11" cy="-21" rx="8" ry="4" fill="#35b36b" transform="rotate(-30 11 -21)"/>';
+      s += '<ellipse cx="-10" cy="-3" rx="4" ry="8" fill="#fff" fill-opacity=".38" transform="rotate(20 -10 -3)"/>';
+    }
+    s += '</g>';
+  }
+  return s + '</svg>';
+}
+
+const FIG = {pizza: pizzaFig, coklat: coklatFig, gelas: gelasFig, buah: buahFig};
+function widthFor(m,d,one){
+  if (m === 'pizza') return one ? 260 : 120;
+  if (m === 'coklat') return one ? 320 : 150;
+  if (m === 'gelas') return one ? 150 : 76;
+  const cols = fruitCols(d);
+  return one ? Math.min(340, cols*58) : cols*28;
+}
+function draw(n,d,c,guide){
+  if (MODEL === 'bar' || MODEL === 'pelangi') return barSVG(n,d,c,guide,MODEL === 'pelangi');
+  const wholes = Math.max(1, Math.ceil(n/d)), one = wholes === 1;
+  let out = '<div class="figs">';
+  for (let w = 0; w < wholes; w++){
+    const f = Math.max(0, Math.min(d, n - w*d));
+    out += FIG[MODEL](f, d, c, w*d, widthFor(MODEL,d,one));
+  }
+  return out + '</div>';
+}
+
+function lineSVG(n,d,c){
+  const W = 320, p = 18, y = 26;
+  const X = i => p + (W - 2*p) * i / d;
+  let s = '<svg viewBox="0 0 '+W+' 64" role="img" aria-label="Garis bilangan, '+n+' per '+d+'">';
+  s += '<line class="tick" x1="'+X(0)+'" y1="'+y+'" x2="'+X(d)+'" y2="'+y+'" stroke-width="2"/>';
+  if (n > 0) s += '<line class="s-'+c+'" x1="'+X(0)+'" y1="'+y+'" x2="'+X(n).toFixed(2)+'" y2="'+y+'" stroke-width="6" stroke-linecap="round"/>';
+  for (let i = 0; i <= d; i++){
+    s += '<line class="tick" x1="'+X(i).toFixed(2)+'" y1="'+(y-6)+'" x2="'+X(i).toFixed(2)+'" y2="'+(y+6)+'" stroke-width="'+(i % d === 0 ? 2 : 1.2)+'"/>';
+  }
+  s += '<text class="t tm" x="'+X(0)+'" y="52" text-anchor="middle">0</text><text class="t tm" x="'+X(d)+'" y="52" text-anchor="middle">1</text>';
+  s += '<circle class="f-'+c+'" cx="'+X(n).toFixed(2)+'" cy="'+y+'" r="9" style="stroke:var(--stage)" stroke-width="3"/>';
+  const lx = Math.max(24, Math.min(W-24, X(n)));
+  s += '<text class="t" x="'+lx.toFixed(2)+'" y="12" text-anchor="middle">'+n+'/'+d+'</text>';
+  return s + '</svg>';
+}
+
+/* ---------- tabs & model ---------- */
+let TAB = 'konsep';
+function showTab(name){
+  TAB = name;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + name));
+  $('modelbar').classList.toggle('hidden', name === 'rangkuman');
+}
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('.tab');
+  if (b) showTab(b.dataset.tab);
+});
+$('modelbar').addEventListener('click', e => {
+  const b = e.target.closest('.mb'); if (!b) return;
+  MODEL = b.dataset.m;
+  document.querySelectorAll('.mb').forEach(x => x.classList.toggle('on', x === b));
+  renderAll();
+});
+
+/* ---------- 1. KENALI ---------- */
+let kNum = 3, kDen = 8, kWasFull = false;
+$('k-ctrl').innerHTML =
+  sliderRow('k-num','Pembilang (bagian yang diambil)',0,8,kNum,'ac-a') +
+  sliderRow('k-den','Penyebut (banyak bagian sama)',2,12,kDen,'ac-a');
+
+function renderKonsep(){
+  kNum = Math.min(kNum, kDen);
+  setSlider('k-den', kDen);
+  setSlider('k-num', kNum, kDen);
+  $('k-stage').innerHTML = draw(kNum,kDen,'a');
+  $('k-line').innerHTML = lineSVG(kNum,kDen,'a');
+  $('k-big').innerHTML = F(kNum,kDen,'big ca');
+  pop($('k-big'));
+  const special = {'1/2':'setengah','1/4':'seperempat','3/4':'tiga perempat'}[kNum+'/'+kDen];
+  $('k-read').textContent = kNum === kDen ? 'Satu utuh' : kNum === 0 ? 'Nol' : 'Dibaca: ' + WORDS[kNum] + ' per ' + WORDS[kDen] + (special ? ' (' + special + ')' : '');
+  $('k-kind').textContent = kNum === 0 ? 'Belum ada bagian yang diambil.' : kNum === kDen ? 'Semua bagian diambil, nilainya satu utuh.' : 'Pecahan murni: pembilang lebih kecil dari penyebut.';
+  $('k-dec').textContent = dec(kNum,kDen);
+  $('k-pct').textContent = pct(kNum,kDen);
+  $('k-explain').innerHTML = MODEL === 'buah'
+    ? 'Ada <b>' + kDen + '</b> buah. <b>' + kNum + '</b> di antaranya berwarna, jadi pecahannya ' + F(kNum,kDen) + '.'
+    : 'Gambar dibagi menjadi <b>' + kDen + '</b> bagian yang sama besar (penyebut). <b>' + kNum + '</b> bagian diwarnai (pembilang), jadi pecahannya ' + F(kNum,kDen) + '.';
+  let t;
+  if (kNum === 0) t = 'Belum ada yang diambil. Ketuk gambar untuk mengambil bagian!';
+  else if (kNum === kDen) t = 'Hore, semuanya terambil! Itu sama dengan satu utuh.';
+  else if (kNum*2 === kDen) t = 'Tepat setengah! Ada banyak pecahan lain yang nilainya setengah. Cek di tab Senilai.';
+  else if (kNum*2 < kDen) t = 'Kurang dari setengah. Masih banyak sisa bagian!';
+  else t = 'Lebih dari setengah. Hampir penuh!';
+  say('k-say', t);
+  const full = kNum === kDen;
+  if (full && !kWasFull) burst($('k-stage'));
+  kWasFull = full;
+}
+on('k-num', v => { kNum = v; renderKonsep(); });
+on('k-den', v => { kDen = v; renderKonsep(); });
+$('k-stage').addEventListener('click', e => {
+  const p = e.target.closest('.part'); if (!p) return;
+  const i = +p.dataset.i;
+  kNum = (i + 1 === kNum) ? i : i + 1;
+  renderKonsep();
+});
+
+/* ---------- 2. SENILAI ---------- */
+let sA = 1, sB = 2, sK = 2;
+$('s-ctrl').innerHTML =
+  sliderRow('s-a','Pembilang',1,2,sA,'ac-a') +
+  sliderRow('s-b','Penyebut',2,8,sB,'ac-a') +
+  sliderRow('s-k','Dipotong lebih kecil ×',1,6,sK);
+
+function renderSenilai(){
+  sA = Math.min(sA, sB);
+  setSlider('s-b', sB); setSlider('s-a', sA, sB); setSlider('s-k', sK);
+  const n2 = sA*sK, d2 = sB*sK, isBar = MODEL === 'bar' || MODEL === 'pelangi';
+  $('s-lab1').innerHTML = F(sA,sB,'ca');
+  $('s-lab2').innerHTML = F(n2,d2,'ca');
+  $('s-lab2t').textContent = sK === 1 ? 'dikali 1, tidak berubah' : 'dikali ' + sK + ' di pembilang dan penyebut';
+  $('s-bar1').innerHTML = draw(sA,sB,'a',sA/sB);
+  $('s-bar2').innerHTML = draw(n2,d2,'a',sA/sB);
+  $('s-eq').innerHTML = F(sA,sB) + '<span class="op">=</span>' + F(sA + ' × ' + sK, sB + ' × ' + sK) + '<span class="op">=</span>' + F(n2,d2);
+  $('s-hint').textContent = isBar
+    ? 'Garis putus-putus menandai batas bagian terwarna. Letaknya sama di kedua gambar.'
+    : 'Lihat: luas bagian yang berwarna sama besar, walau jumlah potongannya berbeda.';
+  let chips = '';
+  for (let k = 1; k <= 6; k++){
+    chips += '<button type="button" class="chip' + (k === sK ? ' on' : '') + '" data-k="' + k + '">' + F(sA*k, sB*k) + '<small>× ' + k + '</small></button>';
+  }
+  $('s-chips').innerHTML = chips;
+  const g = gcd(n2,d2), sn = n2/g, sd = d2/g;
+  $('s-simp').innerHTML = g === 1
+    ? F(n2,d2) + ' sudah paling sederhana, karena FPB dari ' + n2 + ' dan ' + d2 + ' adalah 1.'
+    : 'FPB dari ' + n2 + ' dan ' + d2 + ' adalah <b>' + g + '</b>. Bagi pembilang dan penyebut dengan ' + g + ':<br>' +
+      F(n2,d2) + ' = ' + F(n2 + ' ÷ ' + g, d2 + ' ÷ ' + g) + ' = ' + F(sn,sd,'cr');
+  say('s-say', sK === 1
+    ? 'Geser "Dipotong lebih kecil" atau ketuk kotak di kanan untuk memotong lebih banyak!'
+    : 'Potongannya jadi ' + d2 + ', tapi bagian yang berwarna tetap sama luasnya. Itu sebabnya ' + F(sA,sB) + ' = ' + F(n2,d2) + '.');
+}
+on('s-a', v => { sA = v; renderSenilai(); });
+on('s-b', v => { sB = v; renderSenilai(); });
+on('s-k', v => { sK = v; renderSenilai(); });
+$('s-chips').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  sK = +c.dataset.k; renderSenilai();
+});
+
+/* ---------- 3. BANDINGKAN ---------- */
+let cA = 3, cB = 4, cC = 2, cD = 3;
+$('c-ctrl1').innerHTML = sliderRow('c-a','Pembilang',1,4,cA,'ac-a') + sliderRow('c-b','Penyebut',2,10,cB,'ac-a');
+$('c-ctrl2').innerHTML = sliderRow('c-c','Pembilang',1,3,cC,'ac-b') + sliderRow('c-d','Penyebut',2,10,cD,'ac-b');
+
+function renderBandingkan(){
+  cA = Math.min(cA,cB); cC = Math.min(cC,cD);
+  setSlider('c-b',cB); setSlider('c-a',cA,cB); setSlider('c-d',cD); setSlider('c-c',cC,cD);
+  $('c-lab1').innerHTML = F(cA,cB);
+  $('c-lab2').innerHTML = F(cC,cD);
+  $('c-bar1').innerHTML = draw(cA,cB,'a');
+  $('c-bar2').innerHTML = draw(cC,cD,'b');
+  const m = lcm(cB,cD), x = cA*(m/cB), y = cC*(m/cD);
+  const sym = x > y ? '>' : x < y ? '<' : '=';
+  const symH = sym === '<' ? '&lt;' : sym === '>' ? '&gt;' : '=';
+  $('c-result').innerHTML = F(cA,cB,'big ca') + '<span class="sym">' + symH + '</span>' + F(cC,cD,'big cb');
+  $('c-sentence').innerHTML = x === y
+    ? F(cA,cB) + ' dan ' + F(cC,cD) + ' bernilai sama (' + dec(cA,cB) + ').'
+    : (x > y ? F(cA,cB) + ' lebih besar dari ' + F(cC,cD) : F(cA,cB) + ' lebih kecil dari ' + F(cC,cD)) + '. Dalam desimal: ' + dec(cA,cB) + ' dan ' + dec(cC,cD) + '.';
+  const st = [];
+  if (cB === cD) st.push('Penyebut sudah sama, yaitu ' + cB + '. Cukup bandingkan pembilangnya.');
+  else {
+    st.push('Samakan penyebut. KPK dari ' + cB + ' dan ' + cD + ' adalah <b>' + m + '</b>.');
+    st.push(F(cA,cB) + ' = ' + F(cA + ' × ' + (m/cB), cB + ' × ' + (m/cB)) + ' = ' + F(x,m) + '<br>' +
+            F(cC,cD) + ' = ' + F(cC + ' × ' + (m/cD), cD + ' × ' + (m/cD)) + ' = ' + F(y,m));
+  }
+  st.push('Bandingkan pembilang: ' + x + (sym === '=' ? ' sama dengan ' : sym === '>' ? ' lebih besar dari ' : ' lebih kecil dari ') + y + '. Jadi ' + F(cA,cB) + ' ' + symH + ' ' + F(cC,cD) + '.');
+  $('c-steps').innerHTML = st.map(s => '<li>' + s + '</li>').join('');
+  say('c-say', x === y ? 'Sama besar! Gambarnya beda, tapi nilainya sama.' : x > y ? 'Yang berwarna jingga (pertama) lebih besar.' : 'Yang berwarna biru (kedua) lebih besar.');
+}
+on('c-a', v => { cA = v; renderBandingkan(); });
+on('c-b', v => { cB = v; renderBandingkan(); });
+on('c-c', v => { cC = v; renderBandingkan(); });
+on('c-d', v => { cD = v; renderBandingkan(); });
+
+/* ---------- 4. HITUNG ---------- */
+let oOp = '+', oA = 1, oB = 4, oC = 2, oD = 3;
+$('o-ctrl1').innerHTML = sliderRow('o-a','Pembilang',1,4,oA,'ac-a') + sliderRow('o-b','Penyebut',2,10,oB,'ac-a');
+$('o-ctrl2').innerHTML = sliderRow('o-c','Pembilang',1,3,oC,'ac-b') + sliderRow('o-d','Penyebut',2,10,oD,'ac-b');
+
+function renderHitung(){
+  oA = Math.min(oA,oB); oC = Math.min(oC,oD);
+  setSlider('o-b',oB); setSlider('o-a',oA,oB); setSlider('o-d',oD); setSlider('o-c',oC,oD);
+  document.querySelectorAll('#o-op button').forEach(b => b.classList.toggle('on', b.dataset.op === oOp));
+  const sign = oOp === '+' ? '+' : '−';
+  const m = lcm(oB,oD), x = oA*(m/oB), y = oC*(m/oD), r = oOp === '+' ? x + y : x - y;
+  $('o-lab1').innerHTML = F(oA,oB);
+  $('o-lab2').innerHTML = F(oC,oD);
+  $('o-bar1').innerHTML = draw(oA,oB,'a');
+  $('o-bar2').innerHTML = draw(oC,oD,'b');
+
+  const st = [];
+  if (oB === oD) st.push('Penyebut sudah sama, yaitu ' + oB + '. Pembilang bisa langsung dihitung.');
+  else {
+    st.push('Samakan penyebut. KPK dari ' + oB + ' dan ' + oD + ' adalah <b>' + m + '</b>.');
+    st.push(F(oA,oB) + ' = ' + F(oA + ' × ' + (m/oB), oB + ' × ' + (m/oB)) + ' = ' + F(x,m) + '<br>' +
+            F(oC,oD) + ' = ' + F(oC + ' × ' + (m/oD), oD + ' × ' + (m/oD)) + ' = ' + F(y,m));
+  }
+  let res = '', bar = '', note = '', msg = '';
+  if (r < 0){
+    const g = gcd(-r,m);
+    st.push(F(x,m) + ' − ' + F(y,m) + ' = ' + F(x + ' − ' + y, m) + ' = −' + F(-r,m));
+    res = '−' + fh(-r/g, m/g, 'big cr');
+    bar = '<p class="muted" style="margin:0;text-align:center;font-weight:700">Hasil minus, jadi tidak digambar.</p>';
+    note = 'Pecahan pertama lebih kecil dari yang kedua, jadi hasilnya minus. Tekan Tukar urutan agar pecahan yang lebih besar ada di depan.';
+    msg = 'Ups, hasilnya minus! Coba tekan Tukar urutan.';
+  } else if (r === 0){
+    st.push(F(x,m) + ' − ' + F(y,m) + ' = ' + F(x + ' − ' + y, m) + ' = 0');
+    res = '<span class="cr">0</span>';
+    bar = '<p class="muted" style="margin:0;text-align:center;font-weight:700">Kedua pecahan sama besar, sisanya nol.</p>';
+    msg = 'Habis tak bersisa! Hasilnya nol.';
+  } else {
+    st.push(F(x,m) + ' ' + sign + ' ' + F(y,m) + ' = ' + F(x + ' ' + sign + ' ' + y, m) + ' = ' + F(r,m));
+    const g = gcd(r,m), rs = r/g, ms = m/g;
+    if (g > 1) st.push('Sederhanakan. FPB dari ' + r + ' dan ' + m + ' adalah ' + g + '.<br>' + F(r,m) + ' = ' + F(r + ' ÷ ' + g, m + ' ÷ ' + g) + ' = ' + fh(rs,ms));
+    else st.push(F(r,m) + ' sudah paling sederhana.');
+    if (ms > 1 && rs > ms) st.push('Ubah ke pecahan campuran: ' + rs + ' ÷ ' + ms + ' = ' + Math.floor(rs/ms) + ' sisa ' + (rs % ms) + '.<br>' + F(rs,ms) + ' = ' + mixedH(rs,ms));
+    res = ms === 1 ? '<span class="cr">' + rs + '</span>' : rs > ms ? F(rs,ms,'big cr') + '<span class="op">=</span>' + mixedH(rs,ms,'big cr') : F(rs,ms,'big cr');
+    bar = draw(rs,ms,'r');
+    msg = r > m ? 'Wah, hasilnya lebih dari satu utuh! Jadi bisa ditulis pecahan campuran.' : r === m ? 'Pas satu utuh!' : (oOp === '+' ? 'Digabung jadi ' : 'Sisanya ') + fh(rs,ms) + '. Belum sampai satu utuh.';
+  }
+  $('o-bar3').innerHTML = bar;
+  $('o-eq').innerHTML = F(oA,oB,'big ca') + '<span class="op">' + sign + '</span>' + F(oC,oD,'big cb') + '<span class="op">=</span>' + res;
+  $('o-steps').innerHTML = st.map(s => '<li>' + s + '</li>').join('');
+  const nt = $('o-note');
+  nt.textContent = note;
+  nt.classList.toggle('hidden', !note);
+  say('o-say', msg);
+}
+on('o-a', v => { oA = v; renderHitung(); });
+on('o-b', v => { oB = v; renderHitung(); });
+on('o-c', v => { oC = v; renderHitung(); });
+on('o-d', v => { oD = v; renderHitung(); });
+$('o-op').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  oOp = b.dataset.op; renderHitung();
+});
+$('o-swap').addEventListener('click', () => {
+  [oA,oC] = [oC,oA]; [oB,oD] = [oD,oB]; renderHitung();
+});
+
+/* ---------- 5. CAMPURAN ---------- */
+let mW = 2, mN = 3, mD = 4;
+$('m-ctrl').innerHTML =
+  sliderRow('m-w','Bilangan utuh',1,5,mW) +
+  sliderRow('m-n','Pembilang sisa',1,7,mN,'ac-a') +
+  sliderRow('m-d','Penyebut',2,8,mD,'ac-a');
+function renderCampuran(){
+  mN = Math.min(mN, mD-1);
+  setSlider('m-d', mD); setSlider('m-w', mW); setSlider('m-n', mN, mD-1);
+  const top = mW*mD + mN, g = gcd(mN,mD);
+  $('m-bar').innerHTML = draw(top, mD, 'a');
+  $('m-eq').innerHTML = mixedH(top,mD,'big') + '<span class="op">=</span>' + F(top,mD,'big');
+  $('m-steps1').innerHTML =
+    '<li>Kalikan bilangan utuh dengan penyebut: ' + mW + ' × ' + mD + ' = ' + (mW*mD) + '.</li>' +
+    '<li>Tambahkan pembilang: ' + (mW*mD) + ' + ' + mN + ' = <b>' + top + '</b>.</li>' +
+    '<li>Penyebut tetap ' + mD + '. Jadi ' + mixedH(top,mD) + ' = ' + F(top,mD) + '.</li>';
+  $('m-steps2').innerHTML =
+    '<li>Bagi pembilang dengan penyebut: ' + top + ' ÷ ' + mD + ' = ' + mW + ' sisa ' + mN + '.</li>' +
+    '<li>Hasil bagi (' + mW + ') menjadi bilangan utuh, sisa (' + mN + ') menjadi pembilang.</li>' +
+    '<li>' + F(top,mD) + ' = ' + mixedH(top,mD) + (g > 1 ? '. Sisanya masih bisa disederhanakan: ' + F(mN,mD) + ' = ' + F(mN/g, mD/g) + '.' : '.') + '</li>';
+  say('m-say', 'Ada <b>' + mW + '</b> utuh dan sisa <b>' + mN + '</b> dari ' + mD + ' bagian. Ditulis ' + mixedH(top,mD) + '.');
+}
+on('m-w', v => { mW = v; renderCampuran(); });
+on('m-n', v => { mN = v; renderCampuran(); });
+on('m-d', v => { mD = v; renderCampuran(); });
+
+/* ---------- 6. RANGKUMAN (gambar contoh tetap) ---------- */
+function miniFigs(){
+  $('mini1').innerHTML = pizzaFig(3,4,'a',0,120) + F(3,4,'ca');
+  $('mini2').innerHTML = '<div style="width:100%;max-width:230px">' + barSVG(1,2,'a') + barSVG(2,4,'a') + '</div>' + F(1,2) + '<span>=</span>' + F(2,4);
+  $('mini3').innerHTML = gelasFig(1,2,'a',0,70) + F(1,2,'ca') + '<b>&lt;</b>' + F(3,4,'cb') + gelasFig(3,4,'b',0,70);
+  $('mini5').innerHTML = pizzaFig(4,4,'a',0,90) + pizzaFig(3,4,'a',0,90) + mixedH(7,4,'ca');
+  $('mini6').innerHTML = coklatFig(1,4,'r',0,110) + F(1,4) + '<span>= 0,25 = 25%</span>';
+}
+
+function renderAll(){ renderKonsep(); renderSenilai(); renderBandingkan(); renderHitung(); renderCampuran(); }
+renderAll(); miniFigs();
+})();
+</script>
+</body>
+</html>
